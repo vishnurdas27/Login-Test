@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
+import { TOKEN_KEY, TOKEN_TIMEOUT_MS } from '../constants';
 
 const AuthContext = createContext(null);
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -12,43 +13,34 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      const token  = params.get('token');
-      console.log('[AuthContext] Checking authentication...');
-      console.log('[AuthContext] Token from URL:', token ? '✓ Found' : '✗ Not found');
-      
+      const token = params.get('token');
+
       if (token) {
-        console.log('[AuthContext] Saving token to localStorage');
-        localStorage.setItem('ms_token', token);
+        localStorage.setItem(TOKEN_KEY, token);
         window.history.replaceState({}, '', window.location.pathname);
       }
 
-      const stored = localStorage.getItem('ms_token');
-      console.log('[AuthContext] Token in localStorage:', stored ? '✓ Found' : '✗ Not found');
-      
+      const stored = localStorage.getItem(TOKEN_KEY);
+
       if (stored) {
-        console.log('[AuthContext] Verifying token with /auth/me...');
-        axios.get(`${API}/auth/me`, { 
-          headers: { Authorization: `Bearer ${stored}` },
-          timeout: 5000 
-        })
-          .then(res => {
-            console.log('[AuthContext] ✓ Auth verified:', res.data.user);
+        axios
+          .get(`${API}/auth/me`, {
+            headers: { Authorization: `Bearer ${stored}` },
+            timeout: TOKEN_TIMEOUT_MS,
+          })
+          .then((res) => {
             setUser(res.data.user);
             setError(null);
           })
-          .catch((err) => {
-            console.error('[AuthContext] ✗ Auth check failed:', err.response?.status, err.message);
-            console.error('[AuthContext] Error response:', err.response?.data);
-            localStorage.removeItem('ms_token');
+          .catch(() => {
+            localStorage.removeItem(TOKEN_KEY);
             setError(null);
           })
           .finally(() => setLoading(false));
       } else {
-        console.log('[AuthContext] No token found, user is not authenticated');
         setLoading(false);
       }
     } catch (err) {
-      console.error('[AuthContext] Error:', err);
       setError(err.message);
       setLoading(false);
     }
@@ -60,15 +52,17 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      localStorage.removeItem('ms_token');
+      localStorage.removeItem(TOKEN_KEY);
       setUser(null);
-      await axios.post(`${API}/auth/logout`, {}, { timeout: 5000 }).catch(() => {});
+      await axios
+        .post(`${API}/auth/logout`, {}, { timeout: TOKEN_TIMEOUT_MS })
+        .catch(() => {});
     } catch (err) {
-      console.error('Logout error:', err);
+      // Silently handle logout errors
     }
   };
 
-  const getToken = () => localStorage.getItem('ms_token');
+  const getToken = () => localStorage.getItem(TOKEN_KEY);
 
   return (
     <AuthContext.Provider value={{ user, loading, login, logout, getToken, error }}>

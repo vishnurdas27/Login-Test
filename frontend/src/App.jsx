@@ -5,8 +5,20 @@ import Dashboard from './pages/Dashboard';
 
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth();
-  if (loading) return <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',background:'#08090d',color:'#6264a7'}}><div style={{width:32,height:32,border:'2px solid rgba(255,255,255,0.08)',borderTopColor:'#6264a7',borderRadius:'50%',animation:'spin 0.7s linear infinite'}} /></div>;
-  return user ? children : <Navigate to="/" />;
+
+  if (loading) {
+    return (
+      <div className="loading-screen">
+        <div className="loading-spinner" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/" />;
+  }
+
+  return children;
 }
 
 export default function App() {

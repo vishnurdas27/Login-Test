@@ -122,6 +122,27 @@
   font-family: 'DM Mono', monospace;
 }
 
+.btn-clear-cache {
+  margin-top: 20px;
+  padding: 10px 20px;
+  background: var(--danger);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn-clear-cache:hover {
+  background: #ff5252;
+}
+
+.btn-clear-cache:active {
+  transform: scale(0.98);
+}
+
 @media (max-width: 600px) {
   .login-card {
     padding: 40px 32px;

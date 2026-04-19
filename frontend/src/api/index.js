@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { TOKEN_KEY } from '../constants';
 
 // Create axios instance with default config
 const api = axios.create({
@@ -7,12 +8,9 @@ const api = axios.create({
 
 // Add request interceptor to include token in all requests
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem(TOKEN_KEY);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
-    console.log('[API] Added token to request:', config.method?.toUpperCase(), config.url);
-  } else {
-    console.warn('[API] No token in localStorage for:', config.url);
   }
   return config;
 });
@@ -22,8 +20,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      console.error('[API] 401 Unauthorized - clearing token');
-      localStorage.removeItem('token');
+      localStorage.removeItem(TOKEN_KEY);
       window.location.href = '/';
     }
     return Promise.reject(error);

@@ -14,6 +14,11 @@ export default function Login() {
   const params = new URLSearchParams(window.location.search);
   const error  = params.get('error');
 
+  const handleClearCache = () => {
+    localStorage.removeItem('ms_token');
+    window.location.reload();
+  };
+
   return (
     <div className="login-bg">
       <div className="login-glow" />
@@ -47,6 +52,14 @@ export default function Login() {
         <p className="login-note">
           Requires <code>Calendars.Read</code> &amp; <code>OnlineMeetings.Read</code> permissions
         </p>
+        {error && (
+          <button
+            onClick={handleClearCache}
+            className="btn-clear-cache"
+          >
+            Clear Cache & Retry
+          </button>
+        )}
       </div>
     </div>
   );
