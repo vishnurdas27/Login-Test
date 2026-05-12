@@ -2,6 +2,8 @@
  * MeetingCard component
  * Renders a single meeting with time, badges, organizer, and join button
  */
+import './MeetingCard.css';
+
 export function MeetingCard({ meeting }) {
   const now = new Date();
   const start = new Date(

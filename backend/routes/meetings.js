@@ -101,16 +101,25 @@ router.get('/', requireAuth, async (req, res) => {
   try {
     // Validate and normalize days parameter
     const days = validateDaysParam(req.query.days, DEFAULT_DAYS_RANGE);
+    const includePast = req.query.includePast === 'true';
 
     // Get valid access token (refreshes if needed)
     const token = await getValidToken(req.user.userId);
 
-    // Calculate date range (centered on today)
+    // Calculate date range
     const now = new Date();
-    const start = new Date(now);
-    start.setDate(start.getDate() - Math.floor(days / 2));
-    const end = new Date(now);
-    end.setDate(end.getDate() + Math.ceil(days / 2));
+    let start = new Date(now);
+    let end = new Date(now);
+
+    if (includePast) {
+      // Include past meetings: go back and forward
+      start.setDate(start.getDate() - days);
+      end.setDate(end.getDate() + days);
+    } else {
+      // Future meetings only: from today onwards
+      start.setHours(0, 0, 0, 0);
+      end.setDate(end.getDate() + days);
+    }
 
     // Build Graph API URL
     const url =
@@ -146,16 +155,25 @@ router.get('/stats', requireAuth, async (req, res) => {
   try {
     // Validate and normalize days parameter
     const days = validateDaysParam(req.query.days, DEFAULT_STATS_DAYS);
+    const includePast = req.query.includePast === 'true';
 
     // Get valid access token (refreshes if needed)
     const token = await getValidToken(req.user.userId);
 
-    // Calculate date range (symmetric around today)
+    // Calculate date range
     const now = new Date();
-    const start = new Date(now);
-    start.setDate(start.getDate() - days);
-    const end = new Date(now);
-    end.setDate(end.getDate() + days);
+    let start = new Date(now);
+    let end = new Date(now);
+
+    if (includePast) {
+      // Include past: go back and forward
+      start.setDate(start.getDate() - days);
+      end.setDate(end.getDate() + days);
+    } else {
+      // Future only: from today onwards
+      start.setHours(0, 0, 0, 0);
+      end.setDate(end.getDate() + days);
+    }
 
     // Build Graph API URL
     const url =

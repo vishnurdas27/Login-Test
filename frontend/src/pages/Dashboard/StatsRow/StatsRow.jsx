@@ -1,3 +1,5 @@
+import './StatsRow.css';
+
 /**
  * StatCard component
  * Displays a single stat with label and value

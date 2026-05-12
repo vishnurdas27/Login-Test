@@ -1,12 +1,39 @@
-import { MeetingCard } from './MeetingCard';
+import { MeetingCard } from '../MeetingCard';
+import './MeetingList.css';
 
 /**
  * MeetingList component
- * Renders meetings grouped by status (live, upcoming, past)
+ * Renders meetings grouped by date, with status categories
  * Also handles loading, error, and empty states
  */
-export function MeetingList({ meetings, loading, error }) {
+export function MeetingList({ meetings, loading, error, hasFilter = false }) {
   const now = new Date();
+
+  // Helper to get date key (YYYY-MM-DD)
+  const getDateKey = (date) => {
+    return date.toLocaleDateString('en-CA'); // Format: YYYY-MM-DD
+  };
+
+  // Helper to get formatted date label
+  const formatDateLabel = (dateStr) => {
+    const date = new Date(dateStr + 'T00:00:00');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    
+    const dateToCheck = new Date(date);
+    dateToCheck.setHours(0, 0, 0, 0);
+
+    if (dateToCheck.getTime() === today.getTime()) {
+      return 'Today';
+    } else if (dateToCheck.getTime() === tomorrow.getTime()) {
+      return 'Tomorrow';
+    } else {
+      return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+  };
 
   // Filter meetings by status
   const live = meetings.filter((m) => {
@@ -18,6 +45,19 @@ export function MeetingList({ meetings, loading, error }) {
   const upcoming = meetings.filter((m) => new Date(m.start.dateTime) > now);
 
   const past = meetings.filter((m) => new Date(m.end.dateTime) < now);
+
+  // Group upcoming meetings by date
+  const upcomingByDate = upcoming.reduce((acc, meeting) => {
+    const dateKey = getDateKey(new Date(meeting.start.dateTime));
+    if (!acc[dateKey]) {
+      acc[dateKey] = [];
+    }
+    acc[dateKey].push(meeting);
+    return acc;
+  }, {});
+
+  // Sort dates
+  const sortedDates = Object.keys(upcomingByDate).sort();
 
   return (
     <div className="meetings-area">
@@ -55,7 +95,7 @@ export function MeetingList({ meetings, loading, error }) {
               strokeLinecap="round"
             />
           </svg>
-          <p>No meetings found. Try a wider date range.</p>
+          <p>{hasFilter ? 'No meetings found on selected dates.' : 'No meetings found. Try a wider date range.'}</p>
         </div>
       )}
 
@@ -71,15 +111,21 @@ export function MeetingList({ meetings, loading, error }) {
           )}
 
           {upcoming.length > 0 && (
-            <section>
-              <div className="section-label">Upcoming</div>
-              {upcoming.map((m) => (
-                <MeetingCard key={m.id} meeting={m} />
+            <>
+              {sortedDates.map((dateKey) => (
+                <section key={dateKey}>
+                  <div className="section-label">{formatDateLabel(dateKey)}</div>
+                  {upcomingByDate[dateKey]
+                    .sort((a, b) => new Date(a.start.dateTime) - new Date(b.start.dateTime))
+                    .map((m) => (
+                      <MeetingCard key={m.id} meeting={m} />
+                    ))}
+                </section>
               ))}
-            </section>
+            </>
           )}
 
-          {past.length > 0 && (
+          {past.length > 0 && hasFilter && (
             <section>
               <div className="section-label">Past</div>
               {[...past].reverse().map((m) => (

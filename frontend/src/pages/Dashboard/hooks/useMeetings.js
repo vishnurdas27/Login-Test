@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../../api';
-import { useAuth } from '../../context/AuthContext';
-import { DEFAULT_DAYS_RANGE } from '../../constants';
+import api from '../../../api';
+import { useAuth } from '../../../context/AuthContext';
+import { DEFAULT_DAYS_RANGE } from '../../../constants';
 
 /**
  * Custom hook for managing meetings data
@@ -19,13 +19,17 @@ export function useMeetings() {
   const [days, setDays] = useState(DEFAULT_DAYS_RANGE);
 
   const fetchMeetings = useCallback(
-    async (d = days) => {
+    async (d = days, includePast = false) => {
       setLoading(true);
       setError(null);
       try {
+        const params = new URLSearchParams();
+        params.append('days', d);
+        if (includePast) params.append('includePast', 'true');
+        
         const [mRes, sRes] = await Promise.all([
-          api.get(`/meetings?days=${d}`),
-          api.get(`/meetings/stats?days=${d}`),
+          api.get(`/meetings?${params.toString()}`),
+          api.get(`/meetings/stats?${params.toString()}`),
         ]);
         setMeetings(mRes.data.meetings);
         setStats(sRes.data);

@@ -1,4 +1,5 @@
-import { AVATAR_NAME_LENGTH } from '../../constants';
+import { AVATAR_NAME_LENGTH } from '../../../constants';
+import './TopBar.css';
 
 /**
  * TopBar component
